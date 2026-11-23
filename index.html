@@ -286,7 +286,7 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penandatangan</label>
-                <input type="text" id="input-pejabat" value="HANNAN" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none font-medium" />
+                <input type="text" id="input-pejabat" value="HANNAN" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none font-bold uppercase" />
               </div>
             </div>
           </div>
@@ -402,22 +402,27 @@
           <!-- Custom Logos Upload -->
           <div class="space-y-2.5 pt-3 border-t border-slate-200">
             <label class="text-xs font-bold text-slate-800 block">Ganti Logo Kustom (Opsional)</label>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="flex flex-col items-center justify-center p-2.5 border border-slate-200 hover:border-[#192a4e] rounded-xl cursor-pointer text-center transition">
+            <div class="grid grid-cols-3 gap-2">
+              <label class="flex flex-col items-center justify-center p-2 border border-slate-200 hover:border-[#192a4e] rounded-xl cursor-pointer text-center transition">
                 <i data-lucide="image" class="w-4 h-4 text-slate-500 mb-1"></i>
-                <span class="text-[11px] font-medium text-slate-700">Logo Kiri Atas</span>
+                <span class="text-[10px] font-medium text-slate-700">Logo Kiri</span>
                 <input type="file" accept="image/*" onchange="uploadCustomLogo(event, 'left')" class="hidden" />
               </label>
-              <label class="flex flex-col items-center justify-center p-2.5 border border-slate-200 hover:border-[#192a4e] rounded-xl cursor-pointer text-center transition">
+              <label class="flex flex-col items-center justify-center p-2 border border-slate-200 hover:border-[#192a4e] rounded-xl cursor-pointer text-center transition">
                 <i data-lucide="image" class="w-4 h-4 text-slate-500 mb-1"></i>
-                <span class="text-[11px] font-medium text-slate-700">Logo Kanan Atas</span>
+                <span class="text-[10px] font-medium text-slate-700">All Logo</span>
+                <input type="file" accept="image/*" onchange="uploadCustomLogo(event, 'center')" class="hidden" />
+              </label>
+              <label class="flex flex-col items-center justify-center p-2 border border-slate-200 hover:border-[#192a4e] rounded-xl cursor-pointer text-center transition">
+                <i data-lucide="image" class="w-4 h-4 text-slate-500 mb-1"></i>
+                <span class="text-[10px] font-medium text-slate-700">Logo Kanan</span>
                 <input type="file" accept="image/*" onchange="uploadCustomLogo(event, 'right')" class="hidden" />
               </label>
             </div>
             <div class="flex items-center justify-between pt-1">
               <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                 <input type="checkbox" id="toggle-footer-logos" checked onchange="toggleFooterLogos()" class="rounded text-[#192a4e] focus:ring-[#192a4e]" />
-                Tampilkan Logo Footer Bawah
+                Tampilkan All Logo
               </label>
               <button onclick="resetLogos()" class="text-[11px] text-slate-500 hover:text-slate-800 underline">Reset Logo</button>
             </div>
@@ -454,10 +459,10 @@
         <!-- ========================================================= -->
         <div id="certificate-paper">
           
-            <!-- 1. SUDUT KIRI ATAS: Logo Danantara Indonesia -->
-            <div id="left-logo-container" class="absolute top-0 left-0 z-10 pointer-events-none">
-              <img src="./danantara-logo.png" alt="Danantara Indonesia" class="w-[346px] h-[113px] object-contain" />
-            </div>
+          <!-- 1. SUDUT KIRI ATAS: Logo Danantara Indonesia -->
+          <div id="left-logo-container" class="absolute top-0 left-0 z-10 pointer-events-none">
+            <img src="./danantara-logo.png" alt="Danantara Indonesia" class="w-[346px] h-[113px] object-contain" />
+          </div>
 
           <!-- 2. SUDUT KANAN ATAS: Logo POS IND Logistik Indonesia -->
           <div id="right-logo-container" class="absolute top-[18px] right-[26px] z-10 flex flex-col items-start">
@@ -493,74 +498,77 @@
           </div>
 
           <!-- ========================================================= -->
-          <!-- KONTEN UTAMA SERTIFIKAT (TENGAH)                          -->
+          <!-- KONTEN UTAMA SERTIFIKAT DENGAN POSISI TERKUNCI (FIXED)   -->
           <!-- ========================================================= -->
-          <div class="relative z-20 w-full h-full flex flex-col items-center px-[75px] pt-[120px] text-center">
-            
+
+          <!-- BLOK 1: JUDUL & DATA PENERIMA (Y: 112px - 325px) -->
+          <div id="cert-header-block" class="absolute top-[112px] left-0 w-full z-20 flex flex-col items-center px-[75px] text-center pointer-events-auto">
             <!-- Judul: SERTIFIKAT -->
-            <h2 id="cert-title" contenteditable="true" oninput="syncFromCanvas('title')" class="theme-text-red text-[#e53924] font-extrabold text-[62px] leading-none tracking-[1.5px] uppercase">
+            <h2 id="cert-title" contenteditable="true" oninput="syncFromCanvas('title')" class="theme-text-red text-[#e53924] font-extrabold text-[60px] leading-none tracking-[1.5px] uppercase">
               SERTIFIKAT
             </h2>
 
             <!-- Nomor Sertifikat -->
-            <div class="mt-[10px] text-[22px] text-[#111827] font-normal tracking-[0.2px]">
+            <div class="mt-[6px] text-[21px] text-[#111827] font-normal tracking-[0.2px]">
               <span>Nomor : </span>
               <span id="cert-nomor" contenteditable="true" oninput="syncFromCanvas('nomor')">00000011319-ENDE</span>
             </div>
 
             <!-- Sub-teks: diberikan kepada : -->
-            <div id="cert-intro" contenteditable="true" oninput="syncFromCanvas('intro')" class="mt-[22px] text-[22px] italic text-[#111827]">
+            <div id="cert-intro" contenteditable="true" oninput="syncFromCanvas('intro')" class="mt-[14px] text-[21px] italic text-[#111827]">
               diberikan kepada :
             </div>
 
             <!-- Nama Penerima -->
-            <div id="cert-nama" contenteditable="true" oninput="syncFromCanvas('nama')" class="mt-[24px] text-[32px] font-bold text-[#0f172a] tracking-[0.4px] uppercase leading-tight">
+            <div id="cert-nama" contenteditable="true" oninput="syncFromCanvas('nama')" class="mt-[14px] text-[31px] font-bold text-[#0f172a] tracking-[0.4px] uppercase leading-tight">
               EDISON LEONARD
             </div>
 
             <!-- NIPPOS / ID Peserta -->
-            <div id="cert-nippos" contenteditable="true" oninput="syncFromCanvas('nippos')" class="mt-[6px] text-[25px] font-bold text-[#0f172a] tracking-[0.4px] leading-tight">
+            <div id="cert-nippos" contenteditable="true" oninput="syncFromCanvas('nippos')" class="mt-[3px] text-[24px] font-bold text-[#0f172a] tracking-[0.4px] leading-tight">
               984413376
             </div>
+          </div>
 
-            <!-- Keterangan Pelatihan -->
-            <div id="cert-keterangan" contenteditable="true" oninput="syncFromCanvas('keterangan')" class="mt-[14px] text-[22.5px] italic text-[#111827] max-w-[1030px] leading-snug">
+          <!-- BLOK 2: KETERANGAN PELATIHAN (Wadah Tetap Y: 338px - 446px, Tinggi Tetap 108px) -->
+          <!-- Wadah ini menampung 1 s.d 3 baris tanpa menggeser elemen di bawahnya sama sekali -->
+          <div id="cert-keterangan-container" class="absolute top-[338px] left-[75px] w-[1031px] h-[108px] z-20 flex items-center justify-center text-center pointer-events-auto">
+            <div id="cert-keterangan" contenteditable="true" oninput="syncFromCanvas('keterangan')" class="text-[20.5px] italic text-[#111827] max-w-[1030px] leading-snug w-full overflow-wrap break-words">
               yang telah menyelesaikan pelatihan AM Academy modul Contract Drafting / Perjanjian 2026
             </div>
-
-            <!-- Nilai -->
-            <div class="mt-[34px] text-[23px] text-[#111827] flex items-center justify-center gap-4">
-              <span id="cert-label-nilai" contenteditable="true" oninput="syncFromCanvas('labelNilai')" class="italic">dengan nilai</span>
-              <span id="cert-nilai" contenteditable="true" oninput="syncFromCanvas('nilai')" class="font-bold text-[24px]">95,00</span>
-            </div>
-
-            <!-- Blok Tanggal & Penandatangan -->
-            <div class="mt-[14px] flex flex-col items-center">
-              <div id="cert-tanggal" contenteditable="true" oninput="syncFromCanvas('tanggal')" class="text-[21px] text-[#111827] ml-[24px]">
-                Ende, 01 November 2026
-              </div>
-              <div id="cert-jabatan" contenteditable="true" oninput="syncFromCanvas('jabatan')" class="mt-[4px] text-[21px] text-[#111827]">
-                Executive Manager
-              </div>
-
-              <!-- Area Tanda Tangan -->
-              <div class="h-[66px] w-[260px] flex items-center justify-center my-[2px] relative">
-              </div>
-
-              <!-- Nama Penandatangan -->
-              <div id="cert-pejabat" contenteditable="true" oninput="syncFromCanvas('pejabat')" class="text-[21px] text-[#111827] font-normal">
-                HANNAN
-              </div>
-            </div>
-
-            <!-- ========================================================= -->
-            <!-- FOOTER LOGOS: POSPAY | Pos Aja! | Pos Bloc | STORI | ULBI -->
-            <!-- ========================================================= -->
-            <div id="cert-footer-logos" class="mt-[18px] flex items-center justify-center">
-              <img src="./all-logo.png" alt="Logo POSPAY, Pos Aja!, Pos Bloc, STORI, dan ULBI" class="w-[400px] h-auto max-w-full object-contain" />
-            </div>
-
           </div>
+
+          <!-- BLOK 3: NILAI (Posisi Tetap Terkunci pada Y: 470px) -->
+          <div id="nilai-block" class="absolute top-[470px] left-0 w-full z-20 flex items-center justify-center gap-4 text-[22px] text-[#111827] pointer-events-auto">
+            <span id="cert-label-nilai" contenteditable="true" oninput="syncFromCanvas('labelNilai')" class="italic">dengan nilai</span>
+            <span id="cert-nilai" contenteditable="true" oninput="syncFromCanvas('nilai')" class="font-bold text-[23.5px]">95,00</span>
+          </div>
+
+          <!-- BLOK 4: TANGGAL, JABATAN, TANDA TANGAN, PEJABAT & ALL LOGO (Posisi Tetap Terkunci pada Y: 538px) -->
+          <!-- Posisi All Logo berada tepat di atas garis merah dengan jarak rapat (~13px) tanpa menumpuk -->
+          <div id="cert-signature-block" class="absolute top-[538px] left-0 w-full z-20 flex flex-col items-center text-center pointer-events-auto">
+            <div id="cert-tanggal" contenteditable="true" oninput="syncFromCanvas('tanggal')" class="text-[20px] text-[#111827] ml-[24px]">
+              Ende, 01 November 2026
+            </div>
+            <div id="cert-jabatan" contenteditable="true" oninput="syncFromCanvas('jabatan')" class="mt-[3px] text-[20px] text-[#111827]">
+              Executive Manager
+            </div>
+
+            <!-- Area Tanda Tangan -->
+            <div class="h-[58px] w-[260px] flex items-center justify-center my-[2px] relative">
+            </div>
+
+            <!-- Nama Penandatangan -->
+            <div id="cert-pejabat" contenteditable="true" oninput="syncFromCanvas('pejabat')" class="text-[20.5px] text-[#111827] font-bold">
+              HANNAN
+            </div>
+
+            <!-- ALL LOGO (DIBAWAH TULISAN HANNAN, RAPAT DI ATAS GARIS MERAH TANPA MENUMPUK) -->
+            <div id="cert-footer-logos" class="mt-[8px] flex items-center justify-center">
+              <img src="./all-logo.png" alt="Logo POSPAY, Pos Aja!, Pos Bloc, STORI, dan ULBI" class="w-[390px] h-auto max-w-full object-contain" />
+            </div>
+          </div>
+
         </div>
         <!-- END SERTIFIKAT CANVAS -->
 
@@ -895,6 +903,7 @@ function jsonResponse(obj) {
       document.getElementById('cert-tanggal').textContent = document.getElementById('input-tanggal').value;
       document.getElementById('cert-jabatan').textContent = document.getElementById('input-jabatan').value;
       document.getElementById('cert-pejabat').textContent = document.getElementById('input-pejabat').value;
+      adjustLayoutForKeterangan();
     }
 
     function createNewBlankRecord() {
@@ -936,6 +945,27 @@ function jsonResponse(obj) {
       if (map[field]) {
         const [certId, inputId] = map[field];
         document.getElementById(inputId).value = document.getElementById(certId).innerText.trim();
+        if (field === 'keterangan') {
+          adjustLayoutForKeterangan();
+        }
+      }
+    }
+
+    // Sesuaikan tata letak blok di bawah Keterangan agar teks multi-baris tidak menimpa bagian Nilai/Tanggal/TTD
+    function adjustLayoutForKeterangan() {
+      const keteranganEl = document.getElementById('cert-keterangan');
+      if (!keteranganEl) return;
+
+      const len = keteranganEl.innerText.trim().length;
+      if (len > 220) {
+        keteranganEl.style.fontSize = '17.5px';
+        keteranganEl.style.lineHeight = '1.3';
+      } else if (len > 140) {
+        keteranganEl.style.fontSize = '19px';
+        keteranganEl.style.lineHeight = '1.35';
+      } else {
+        keteranganEl.style.fontSize = '21px';
+        keteranganEl.style.lineHeight = '1.4';
       }
     }
 
@@ -1366,6 +1396,162 @@ function jsonResponse(obj) {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
       }, 3200);
+    }
+
+    // 12. CONTROLS & LOGO HELPERS
+    function toggleFooterLogos() {
+      const el = document.getElementById('cert-footer-logos');
+      const chk = document.getElementById('toggle-footer-logos');
+      if (el && chk) {
+        el.style.display = chk.checked ? 'flex' : 'none';
+      }
+    }
+
+    function uploadCustomLogo(event, position) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        let selector = '';
+        if (position === 'left') selector = '#left-logo-container img';
+        else if (position === 'right') selector = '#right-logo-container img';
+        else selector = '#cert-footer-logos img';
+        const img = document.querySelector(selector);
+        if (img) img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogos() {
+      const leftImg = document.querySelector('#left-logo-container img');
+      if (leftImg) leftImg.src = './danantara-logo.png';
+      const rightImg = document.querySelector('#right-logo-container img');
+      if (rightImg) rightImg.src = './posind-logo.png';
+      const footerImg = document.querySelector('#cert-footer-logos img');
+      if (footerImg) footerImg.src = './all-logo.png';
+      const chk = document.getElementById('toggle-footer-logos');
+      if (chk) {
+        chk.checked = true;
+        toggleFooterLogos();
+      }
+      showToast('Logo berhasil di-reset ke default', 'info');
+    }
+
+    function initSignaturePad() {
+      const canvas = document.getElementById('signature-pad');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#192a4e';
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function startDraw(e) {
+        isDrawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+      function draw(e) {
+        if (!isDrawing) return;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+      function stopDraw() { isDrawing = false; }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', draw);
+      window.addEventListener('mouseup', stopDraw);
+
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, { passive: false });
+      window.addEventListener('touchend', stopDraw);
+    }
+
+    function clearSignaturePad() {
+      const canvas = document.getElementById('signature-pad');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function useDefaultSignature() {
+      clearSignaturePad();
+      showToast('Menggunakan tanda tangan default', 'info');
+    }
+
+    function uploadSignatureImage(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const canvas = document.getElementById('signature-pad');
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          const img = new Image();
+          img.onload = function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          };
+          img.src = e.target.result;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateThemeColors() {
+      const navy = document.getElementById('color-navy').value;
+      const red = document.getElementById('color-red').value;
+      document.querySelectorAll('.theme-fill-navy').forEach(el => el.setAttribute('fill', navy));
+      document.querySelectorAll('.theme-fill-red').forEach(el => el.setAttribute('fill', red));
+      document.querySelectorAll('.theme-text-red').forEach(el => el.style.color = red);
+      renderDecorativeDots();
+    }
+
+    function updateTypography() {
+      const size = document.getElementById('range-nama-size').value;
+      document.getElementById('font-nama-val').textContent = size + 'px';
+      const certNama = document.getElementById('cert-nama');
+      if (certNama) certNama.style.fontSize = size + 'px';
+    }
+
+    function switchTab(tab) {
+      const contentPanel = document.getElementById('tab-panel-content');
+      const dbPanel = document.getElementById('tab-panel-database');
+      const designPanel = document.getElementById('tab-panel-design');
+      if (contentPanel) contentPanel.classList.toggle('hidden', tab !== 'content');
+      if (dbPanel) dbPanel.classList.toggle('hidden', tab !== 'database');
+      if (designPanel) designPanel.classList.toggle('hidden', tab !== 'design');
+    }
+
+    function saveGasUrl() {
+      const val = (document.getElementById('gas-url-input').value || '').trim();
+      if (val) {
+        gasWebAppUrl = val;
+        localStorage.setItem('cert_gas_url', val);
+        fetchRecordsFromSource();
+        showToast('URL Google Apps Script disimpan', 'success');
+      }
+    }
+
+    function disconnectGasUrl() {
+      gasWebAppUrl = '';
+      localStorage.removeItem('cert_gas_url');
+      document.getElementById('gas-url-input').value = '';
+      updateConnectionBadge('local');
+      showToast('Koneksi Google Sheets di-reset', 'info');
     }
   </script>
 </body>
