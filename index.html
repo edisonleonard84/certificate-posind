@@ -75,7 +75,7 @@
       background: #94a3b8;
     }
 
-    /* Print Media Rules - Cetak Full Halaman Tanpa UI */
+    /* Print Media Rules - Cetak Satu Halaman A4 Landscape Tanpa Duplikasi */
     @media print {
       @page {
         size: A4 landscape;
@@ -85,6 +85,7 @@
       body {
         width: 297mm !important;
         height: 210mm !important;
+        min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         overflow: hidden !important;
@@ -108,20 +109,30 @@
         align-items: center !important;
         justify-content: center !important;
         overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
         background: white !important;
       }
       #scale-wrapper {
-        width: 1181px !important;
-        height: 788px !important;
-        transform: scale(0.92) !important;
+        width: 290mm !important;
+        height: auto !important;
+        aspect-ratio: 1181 / 788 !important;
+        transform: none !important;
         transform-origin: center center !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
       #certificate-paper {
+        width: 100% !important;
+        height: 100% !important;
         transform: none !important;
         box-shadow: none !important;
-        width: 1181px !important;
-        height: 788px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
     }
   </style>
@@ -204,12 +215,12 @@
               <div class="relative">
                 <div class="flex gap-1.5">
                   <div class="relative flex-1">
-                    <input type="text" id="input-nomor" value="00000011319-DLC-EDUPOS-1126"
+                    <input type="text" id="input-nomor" value="00000011319-ENDE"
                       autocomplete="off"
                       oninput="handleCertNumberInput()"
                       onfocus="showCertSuggestions()"
                       onkeydown="handleCertNumberKeydown(event)"
-                      placeholder="Contoh: 00000011319-DLC-EDUPOS-1126"
+                      placeholder="Contoh: 00000011319-ENDE"
                       class="w-full pl-3 pr-8 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] focus:border-[#192a4e] outline-none font-mono" />
                     <button type="button" onclick="toggleCertSuggestions()" title="Tampilkan Daftar Nomor di Database" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#192a4e] p-1">
                       <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5"></i>
@@ -494,7 +505,7 @@
             <!-- Nomor Sertifikat -->
             <div class="mt-[10px] text-[22px] text-[#111827] font-normal tracking-[0.2px]">
               <span>Nomor : </span>
-              <span id="cert-nomor" contenteditable="true" oninput="syncFromCanvas('nomor')">00000011319-DLC-EDUPOS-1126</span>
+              <span id="cert-nomor" contenteditable="true" oninput="syncFromCanvas('nomor')">00000011319-ENDE</span>
             </div>
 
             <!-- Sub-teks: diberikan kepada : -->
@@ -719,7 +730,7 @@ function jsonResponse(obj) {
     // 1. INITIAL STATE & DEFAULT DATA
     const DEFAULT_RECORDS = [
       {
-        nomor: "00000011319-DLC-EDUPOS-1126",
+        nomor: "00000011319-ENDE",
         nama: "EDISON LEONARD",
         nippos: "984413376",
         keterangan: "yang telah menyelesaikan pelatihan AM Academy modul Contract Drafting / Perjanjian 2026",
@@ -732,7 +743,7 @@ function jsonResponse(obj) {
         intro: "diberikan kepada :"
       },
       {
-        nomor: "00000011320-DLC-EDUPOS-1126",
+        nomor: "00000011320-ENDE",
         nama: "ANINDYA PUTRI MAHARANI",
         nippos: "984415821",
         keterangan: "yang telah menyelesaikan pelatihan AM Academy modul Contract Drafting / Perjanjian 2026",
@@ -1003,7 +1014,7 @@ function jsonResponse(obj) {
 
     function generateRandomCertNumber() {
       const rand = Math.floor(10000 + Math.random() * 89999);
-      document.getElementById('input-nomor').value = `000000${rand}-DLC-EDUPOS-1126`;
+      document.getElementById('input-nomor').value = `000000${rand}-ENDE`;
       syncFromForm();
       setLookupStatus('Nomor baru dibuat', 'neutral');
     }
