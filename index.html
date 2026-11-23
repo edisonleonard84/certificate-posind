@@ -117,7 +117,7 @@
         width: 290mm !important;
         height: auto !important;
         aspect-ratio: 1181 / 788 !important;
-        transform: none !important;
+        transform: scale(0.95) !important;
         transform-origin: center center !important;
         margin: 0 auto !important;
         display: flex !important;
@@ -127,12 +127,15 @@
         break-inside: avoid !important;
       }
       #certificate-paper {
-        width: 100% !important;
-        height: 100% !important;
+        width: 1181px !important;
+        height: 788px !important;
         transform: none !important;
         box-shadow: none !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+      }
+      #certificate-paper img {
+        object-fit: contain !important;
       }
     }
   </style>
