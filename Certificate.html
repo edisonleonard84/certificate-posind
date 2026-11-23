@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator & Editor Sertifikat Digital — POS IND / Danantara</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- html2canvas untuk Ekspor JPG Full HD 3544x2363 px -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --primary-navy: #192a4e;
+      --accent-red: #e53924;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #eef1f6;
+      color: #1e293b;
+    }
+
+    /* Kanvas Sertifikat Utama - Rasio 3:2 (Basis 1181 x 788 px -> Ekspor 3x = 3543 x 2364 px) */
+    #certificate-paper {
+      width: 1181px;
+      height: 788px;
+      background: linear-gradient(135deg, #f3f4f6 0%, #f9fafb 48%, #ffffff 100%);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22);
+      transform-origin: top left;
+      user-select: none;
+    }
+
+    /* Editable inline hover hint */
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 4px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: text;
+    }
+    [contenteditable="true"]:hover {
+      background-color: rgba(25, 42, 78, 0.05);
+      box-shadow: 0 0 0 2px rgba(25, 42, 78, 0.15);
+    }
+    [contenteditable="true"]:focus {
+      background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 2px #e53924;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Print Media Rules - Cetak Full Halaman Tanpa UI */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+      }
+      body {
+        display: block !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #preview-stage {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        background: white !important;
+      }
+      #scale-wrapper {
+        width: 1181px !important;
+        height: 788px !important;
+        transform: scale(0.92) !important;
+        transform-origin: center center !important;
+        margin: 0 !important;
+      }
+      #certificate-paper {
+        transform: none !important;
+        box-shadow: none !important;
+        width: 1181px !important;
+        height: 788px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- TOP NAVBAR -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-[#192a4e] flex items-center justify-center text-white shadow-sm">
+        <i data-lucide="award" class="w-5 h-5 text-[#e53924]"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Studio Sertifikat Digital</h1>
+          <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Memeriksa Database...
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 hidden sm:block">Editor Real-Time, Ekspor JPG Full HD (3544×2363 px) & Integrasi Google Sheets</p>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button onclick="saveCurrentRecord()" id="btn-save-top" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+        <i data-lucide="database" class="w-4 h-4"></i>
+        <span>Simpan Data</span>
+      </button>
+
+      <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+        <i data-lucide="printer" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">Cetak / PDF</span>
+      </button>
+
+      <button onclick="exportFullHDJpg()" id="btn-export-jpg" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#e53924] hover:bg-[#c92e1b] text-white shadow-sm transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Download JPG Full HD</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    
+    <!-- LEFT SIDEBAR: EDITOR CONTROLS -->
+    <aside class="no-print w-full lg:w-[410px] xl:w-[440px] bg-white border-r border-slate-200 flex flex-col shrink-0 lg:h-[calc(100vh-65px)]">
+      
+      <!-- Tabs Navigation -->
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50/70 p-1.5 gap-1">
+        <button onclick="switchTab('content')" id="tab-btn-content" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold bg-white text-[#192a4e] shadow-sm border border-slate-200/80 transition">
+          <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+          Edit Konten
+        </button>
+        <a href="https://docs.google.com/spreadsheets/d/1IecEI06gjlXSZH9jhCNvu99jt8j5gpt7iKZ3hPDNksM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" id="tab-btn-database" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+          <i data-lucide="sheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+          Google Sheets
+        </a>
+      </div>
+
+      <!-- Tab Panels Container -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        
+        <!-- TAB 1: EDIT KONTEN -->
+        <div id="tab-panel-content" class="space-y-4">
+          <input type="hidden" id="input-title" value="SERTIFIKAT" />
+
+          <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 flex items-start gap-2.5 text-xs text-blue-800">
+            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+            <span>Tips: Anda dapat mengedit lewat formulir di bawah ini <strong>atau klik langsung pada teks di kanvas sertifikat</strong>.</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Nomor Sertifikat (Ketik untuk Panggil Data)</label>
+                <span id="lookup-status-text" class="text-[11px] font-medium text-slate-400">Ketik nomor lalu tekan Enter</span>
+              </div>
+              <div class="relative">
+                <div class="flex gap-1.5">
+                  <div class="relative flex-1">
+                    <input type="text" id="input-nomor" value="00000011319-DLC-EDUPOS-1126"
+                      autocomplete="off"
+                      oninput="handleCertNumberInput()"
+                      onfocus="showCertSuggestions()"
+                      onkeydown="handleCertNumberKeydown(event)"
+                      placeholder="Contoh: 00000011319-DLC-EDUPOS-1126"
+                      class="w-full pl-3 pr-8 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] focus:border-[#192a4e] outline-none font-mono" />
+                    <button type="button" onclick="toggleCertSuggestions()" title="Tampilkan Daftar Nomor di Database" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#192a4e] p-1">
+                      <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                  <button type="button" onclick="lookupCertificateByNumber()" id="btn-lookup-cert" title="Panggil Data dari Database Berdasarkan Nomor" class="inline-flex items-center gap-1 px-3 py-2 bg-[#192a4e] hover:bg-[#111e38] text-white rounded-xl text-xs font-semibold shrink-0 shadow-xs transition">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span>Panggil</span>
+                  </button>
+                  <button type="button" onclick="generateRandomCertNumber()" title="Buat Nomor Baru Acak" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium shrink-0 transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <!-- Dropdown Autocomplete Saran Nomor Sertifikat -->
+                <div id="cert-suggestions-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-56 overflow-y-auto divide-y divide-slate-100">
+                  <!-- Diisi otomatis via JavaScript -->
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kalimat Pengantar</label>
+              <input type="text" id="input-intro" value="diberikan kepada :" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none italic" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penerima</label>
+                <input type="text" id="input-nama" value="EDISON LEONARD" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none font-bold uppercase" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">NIPPOS / ID</label>
+                <input type="text" id="input-nippos" value="984413376" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none font-semibold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Pelatihan / Modul</label>
+              <textarea id="input-keterangan" rows="2" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none italic">yang telah menyelesaikan pelatihan AM Academy modul Contract Drafting / Perjanjian 2026</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Label Nilai</label>
+                <input type="text" id="input-label-nilai" value="dengan nilai" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none italic" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Skor / Nilai</label>
+                <input type="text" id="input-nilai" value="95,00" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none font-bold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kota & Tanggal Terbit</label>
+              <input type="text" id="input-tanggal" value="Ende, 01 November 2026" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan Penandatangan</label>
+                <input type="text" id="input-jabatan" value="Executive Manager" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penandatangan</label>
+                <input type="text" id="input-pejabat" value="HANNAN" oninput="syncFromForm()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none font-medium" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-end gap-2">
+            <button onclick="createNewBlankRecord()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#192a4e] hover:bg-[#111e38] text-white rounded-xl transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Peserta Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: DATABASE GOOGLE SHEETS -->
+        <div id="tab-panel-database" class="hidden space-y-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                <i data-lucide="link" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Koneksi Google Apps Script Web App
+              </span>
+            </div>
+            <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs bg-white border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-mono" />
+            <div class="flex items-center gap-2">
+              <button onclick="saveGasUrl()" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
+                Hubungkan & Muat
+              </button>
+              <button onclick="disconnectGasUrl()" class="py-2 px-2.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium rounded-lg transition" title="Putuskan Koneksi">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Bar Database -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="db-search-input" onkeyup="renderRecordsList()" placeholder="Cari nama, NIPPOS, atau nomor..." class="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#192a4e] outline-none" />
+            </div>
+            <button onclick="fetchRecordsFromSource()" id="btn-refresh-db" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition" title="Muat Ulang Data">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- List Data Peserta -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+              <span>Daftar Sertifikat (<span id="record-count">0</span>)</span>
+              <span class="text-[11px]">Klik baris untuk mengedit</span>
+            </div>
+            <div id="records-list-container" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DESAIN, LOGO & TANDA TANGAN -->
+        <div id="tab-panel-design" class="hidden space-y-5">
+          
+          <!-- Digital Signature Section -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-[#192a4e]"></i>
+                Tanda Tangan Digital Pejabat
+              </label>
+              <button onclick="useDefaultSignature()" class="text-[11px] font-semibold text-[#192a4e] hover:underline">
+                Pakai TTD Default
+              </button>
+            </div>
+            
+            <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 p-2">
+              <canvas id="signature-pad" width="340" height="110" class="w-full h-[110px] bg-white rounded-lg border border-slate-200 cursor-crosshair touch-none"></canvas>
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <button onclick="clearSignaturePad()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 rounded-lg text-xs font-medium transition">
+                  <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                  Hapus TTD
+                </button>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium cursor-pointer transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  Upload PNG
+                  <input type="file" accept="image/*" onchange="uploadSignatureImage(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Colors Customization -->
+          <div class="space-y-3 pt-3 border-t border-slate-200">
+            <label class="text-xs font-bold text-slate-800 block">Palet Warna Sertifikat</label>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-2.5 border border-slate-200 rounded-xl flex items-center justify-between">
+                <span class="text-xs text-slate-600 font-medium">Biru Utama</span>
+                <input type="color" id="color-navy" value="#192a4e" oninput="updateThemeColors()" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+              </div>
+              <div class="p-2.5 border border-slate-200 rounded-xl flex items-center justify-between">
+                <span class="text-xs text-slate-600 font-medium">Aksen Merah</span>
+                <input type="color" id="color-red" value="#e53924" oninput="updateThemeColors()" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Font Size Controls -->
+          <div class="space-y-3 pt-3 border-t border-slate-200">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">Ukuran Nama Penerima</span>
+                <span id="font-nama-val" class="text-slate-500 font-mono">32px</span>
+              </div>
+              <input type="range" id="range-nama-size" min="22" max="44" value="32" oninput="updateTypography()" class="w-full accent-[#192a4e]" />
+            </div>
+          </div>
+
+          <!-- Custom Logos Upload -->
+          <div class="space-y-2.5 pt-3 border-t border-slate-200">
+            <label class="text-xs font-bold text-slate-800 block">Ganti Logo Kustom (Opsional)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col items-center justify-center p-2.5 border border-slate-200 hover:border-[#192a4e] rounded-xl cursor-pointer text-center transition">
+                <i data-lucide="image" class="w-4 h-4 text-slate-500 mb-1"></i>
+                <span class="text-[11px] font-medium text-slate-700">Logo Kiri Atas</span>
+                <input type="file" accept="image/*" onchange="uploadCustomLogo(event, 'left')" class="hidden" />
+              </label>
+              <label class="flex flex-col items-center justify-center p-2.5 border border-slate-200 hover:border-[#192a4e] rounded-xl cursor-pointer text-center transition">
+                <i data-lucide="image" class="w-4 h-4 text-slate-500 mb-1"></i>
+                <span class="text-[11px] font-medium text-slate-700">Logo Kanan Atas</span>
+                <input type="file" accept="image/*" onchange="uploadCustomLogo(event, 'right')" class="hidden" />
+              </label>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" id="toggle-footer-logos" checked onchange="toggleFooterLogos()" class="rounded text-[#192a4e] focus:ring-[#192a4e]" />
+                Tampilkan Logo Footer Bawah
+              </label>
+              <button onclick="resetLogos()" class="text-[11px] text-slate-500 hover:text-slate-800 underline">Reset Logo</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE: LIVE CERTIFICATE PREVIEW -->
+    <main id="preview-stage" class="flex-1 bg-[#e6eaf0] flex flex-col items-center justify-start lg:justify-center p-4 sm:p-6 lg:p-8 overflow-auto relative">
+      
+      <!-- Zoom & Resolution Info Bar -->
+      <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3 w-full max-w-[1181px] bg-white/85 backdrop-blur-sm px-4 py-2 rounded-2xl border border-slate-200/80 shadow-sm text-xs">
+        <div class="flex items-center gap-2 text-slate-600">
+          <span class="inline-flex items-center gap-1 font-semibold text-[#192a4e]">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            Rasio 3:2 Landscape
+          </span>
+          <span class="text-slate-300">|</span>
+          <span>Output JPG: <strong class="text-slate-900">3544 × 2363 px (Full HD+)</strong></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">Skala Tampilan:</span>
+          <span id="zoom-percentage" class="font-mono font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">100%</span>
+        </div>
+      </div>
+
+      <!-- Responsive Scale Wrapper -->
+      <div id="scale-wrapper" class="relative transition-all duration-150">
+        
+        <!-- ========================================================= -->
+        <!-- SERTIFIKAT CANVAS (1181 x 788 px -> Export 3x = 3543x2364) -->
+        <!-- ========================================================= -->
+        <div id="certificate-paper">
+          
+            <!-- 1. SUDUT KIRI ATAS: Logo Danantara Indonesia -->
+            <div id="left-logo-container" class="absolute top-0 left-0 z-10 pointer-events-none">
+              <img src="./danantara-logo.png" alt="Danantara Indonesia" class="w-[346px] h-[113px] object-contain" />
+            </div>
+
+          <!-- 2. SUDUT KANAN ATAS: Logo POS IND Logistik Indonesia -->
+          <div id="right-logo-container" class="absolute top-[18px] right-[26px] z-10 flex flex-col items-start">
+            <img src="./posind-logo.png" alt="POS IND Logistik Indonesia" class="w-[118px] h-[99px] object-contain" />
+          </div>
+
+          <!-- 3. SUDUT KANAN TENGAH: Grid Titik-titik Merah Muda Pudar (6 kolom x 10 baris) -->
+          <div class="absolute top-[175px] right-[32px] z-0 pointer-events-none opacity-45">
+            <svg width="86" height="215" viewBox="0 0 86 215" fill="none" xmlns="http://www.w3.org/2000/svg" id="pink-dots-svg">
+              <!-- Generated via JS -->
+            </svg>
+          </div>
+
+          <!-- 4. SUDUT KANAN BAWAH: Grid Titik-titik Biru Tua Diagonal/Tangga (6 kolom x 5 baris) -->
+          <div class="absolute bottom-[58px] right-[32px] z-0 pointer-events-none">
+            <svg width="155" height="145" viewBox="0 0 155 145" fill="none" xmlns="http://www.w3.org/2000/svg" id="navy-dots-svg">
+              <!-- Generated via JS -->
+            </svg>
+          </div>
+
+          <!-- 5. SUDUT KIRI BAWAH & BILAH BAWAH: Setengah Lingkaran Biru Tua + Tepi Merah-Oranye + Bar Bawah -->
+          <div class="absolute bottom-0 left-0 w-full h-[215px] z-10 pointer-events-none">
+            <svg width="1181" height="215" viewBox="0 0 1181 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Bilah Merah-Oranye Sepanjang Bawah -->
+              <rect x="130" y="175" width="1051" height="40" class="theme-fill-red" fill="#e53924"/>
+              <!-- Bilah Biru Tua Melengkung di Kiri Bawah -->
+              <path d="M130 175H566C580 175 591 186 591 200V215H130V175Z" class="theme-fill-navy" fill="#192a4e"/>
+              <!-- Lengkungan Luar Merah-Oranye Sudut Kiri Bawah -->
+              <circle cx="56" cy="176" r="144" class="theme-fill-red" fill="#e53924"/>
+              <!-- Lengkungan Dalam Biru Tua Sudut Kiri Bawah -->
+              <circle cx="54" cy="178" r="126" class="theme-fill-navy" fill="#192a4e"/>
+            </svg>
+          </div>
+
+          <!-- ========================================================= -->
+          <!-- KONTEN UTAMA SERTIFIKAT (TENGAH)                          -->
+          <!-- ========================================================= -->
+          <div class="relative z-20 w-full h-full flex flex-col items-center px-[75px] pt-[120px] text-center">
+            
+            <!-- Judul: SERTIFIKAT -->
+            <h2 id="cert-title" contenteditable="true" oninput="syncFromCanvas('title')" class="theme-text-red text-[#e53924] font-extrabold text-[62px] leading-none tracking-[1.5px] uppercase">
+              SERTIFIKAT
+            </h2>
+
+            <!-- Nomor Sertifikat -->
+            <div class="mt-[10px] text-[22px] text-[#111827] font-normal tracking-[0.2px]">
+              <span>Nomor : </span>
+              <span id="cert-nomor" contenteditable="true" oninput="syncFromCanvas('nomor')">00000011319-DLC-EDUPOS-1126</span>
+            </div>
+
+            <!-- Sub-teks: diberikan kepada : -->
+            <div id="cert-intro" contenteditable="true" oninput="syncFromCanvas('intro')" class="mt-[22px] text-[22px] italic text-[#111827]">
+              diberikan kepada :
+            </div>
+
+            <!-- Nama Penerima -->
+            <div id="cert-nama" contenteditable="true" oninput="syncFromCanvas('nama')" class="mt-[24px] text-[32px] font-bold text-[#0f172a] tracking-[0.4px] uppercase leading-tight">
+              EDISON LEONARD
+            </div>
+
+            <!-- NIPPOS / ID Peserta -->
+            <div id="cert-nippos" contenteditable="true" oninput="syncFromCanvas('nippos')" class="mt-[6px] text-[25px] font-bold text-[#0f172a] tracking-[0.4px] leading-tight">
+              984413376
+            </div>
+
+            <!-- Keterangan Pelatihan -->
+            <div id="cert-keterangan" contenteditable="true" oninput="syncFromCanvas('keterangan')" class="mt-[14px] text-[22.5px] italic text-[#111827] max-w-[1030px] leading-snug">
+              yang telah menyelesaikan pelatihan AM Academy modul Contract Drafting / Perjanjian 2026
+            </div>
+
+            <!-- Nilai -->
+            <div class="mt-[34px] text-[23px] text-[#111827] flex items-center justify-center gap-4">
+              <span id="cert-label-nilai" contenteditable="true" oninput="syncFromCanvas('labelNilai')" class="italic">dengan nilai</span>
+              <span id="cert-nilai" contenteditable="true" oninput="syncFromCanvas('nilai')" class="font-bold text-[24px]">95,00</span>
+            </div>
+
+            <!-- Blok Tanggal & Penandatangan -->
+            <div class="mt-[14px] flex flex-col items-center">
+              <div id="cert-tanggal" contenteditable="true" oninput="syncFromCanvas('tanggal')" class="text-[21px] text-[#111827] ml-[24px]">
+                Ende, 01 November 2026
+              </div>
+              <div id="cert-jabatan" contenteditable="true" oninput="syncFromCanvas('jabatan')" class="mt-[4px] text-[21px] text-[#111827]">
+                Executive Manager
+              </div>
+
+              <!-- Area Tanda Tangan -->
+              <div class="h-[66px] w-[260px] flex items-center justify-center my-[2px] relative">
+              </div>
+
+              <!-- Nama Penandatangan -->
+              <div id="cert-pejabat" contenteditable="true" oninput="syncFromCanvas('pejabat')" class="text-[21px] text-[#111827] font-normal">
+                HANNAN
+              </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- FOOTER LOGOS: POSPAY | Pos Aja! | Pos Bloc | STORI | ULBI -->
+            <!-- ========================================================= -->
+            <div id="cert-footer-logos" class="mt-[18px] flex items-center justify-center">
+              <img src="./all-logo.png" alt="Logo POSPAY, Pos Aja!, Pos Bloc, STORI, dan ULBI" class="w-[400px] h-auto max-w-full object-contain" />
+            </div>
+
+          </div>
+        </div>
+        <!-- END SERTIFIKAT CANVAS -->
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PANDUAN & KODE GOOGLE APPS SCRIPT (BACKEND GOOGLE SHEETS)       -->
+  <!-- ===================================================================== -->
+  <div id="gas-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Integrasi Database Google Sheets</h3>
+            <p class="text-xs text-slate-500">Salin kode Google Apps Script di bawah ini untuk menghubungkan ke Spreadsheet Anda</p>
+          </div>
+        </div>
+        <button onclick="closeAppsScriptModal()" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
+          <p class="font-bold text-slate-900 text-sm">Langkah Pemasangan (2 Menit):</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
+            <li>Buka <a href="https://sheets.new" target="_blank" class="text-emerald-600 font-semibold underline">Google Sheets Baru</a>, lalu klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
+            <li>Hapus semua kode default di editor, lalu tempel (paste) kode <code>Code.gs</code> di bawah ini.</li>
+            <li>Klik tombol <strong>Terapkan (Deploy) &rarr; Deployment baru (New deployment)</strong>.</li>
+            <li>Pilih jenis <strong>Aplikasi web (Web app)</strong>, atur <em>Yang memiliki akses (Who has access)</em> menjadi <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong>.</li>
+            <li>Salin <strong>URL Aplikasi Web</strong> yang muncul, tempel di tab <strong>Google Sheets</strong> pada aplikasi ini, dan klik <strong>Hubungkan &amp; Muat</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="relative">
+          <div class="flex items-center justify-between bg-slate-800 text-slate-200 px-4 py-2 rounded-t-xl text-xs">
+            <span class="font-mono font-semibold">Code.gs (Google Apps Script)</span>
+            <button onclick="copyAppsScriptCode()" id="btn-copy-gas" class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              Salin Kode
+            </button>
+          </div>
+          <pre id="gas-code-block" class="bg-slate-900 text-emerald-300 p-4 rounded-b-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-[300px]">// Google Apps Script Backend untuk Database Sertifikat Digital
+// Otomatis membuat sheet "DataSertifikat" jika belum ada
+
+const SHEET_NAME = 'DataSertifikat';
+const HEADERS = [
+  'nomor', 'nama', 'nippos', 'keterangan', 
+  'labelNilai', 'nilai', 'tanggal', 'jabatan', 
+  'pejabat', 'title', 'intro', 'updatedAt'
+];
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(HEADERS);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#192a4e').setFontColor('#ffffff');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  try {
+    const sheet = getOrCreateSheet();
+    const rows = sheet.getDataRange().getValues();
+    if (rows.length <= 1) {
+      return jsonResponse({ status: 'success', data: [] });
+    }
+    const headers = rows[0];
+    const data = rows.slice(1).map(row => {
+      let obj = {};
+      headers.forEach((h, i) => { obj[h] = row[i] !== undefined ? String(row[i]) : ''; });
+      return obj;
+    });
+
+    // Mendukung pemanggilan spesifik berdasarkan Nomor Sertifikat (?action=getByNo&no=...)
+    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'list';
+    if (action === 'getByNo') {
+      const targetNo = String(e.parameter.no || '').trim().toLowerCase();
+      const found = data.find(item => String(item.nomor || '').trim().toLowerCase() === targetNo);
+      if (found) {
+        return jsonResponse({ status: 'success', found: true, record: found });
+      }
+      return jsonResponse({ status: 'success', found: false, message: 'Nomor sertifikat tidak ditemukan' });
+    }
+
+    return jsonResponse({ status: 'success', data: data });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const action = payload.action || 'upsert';
+    const sheet = getOrCreateSheet();
+    const rows = sheet.getDataRange().getValues();
+    
+    if (action === 'delete') {
+      const targetNomor = String(payload.nomor || '').trim();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]).trim() === targetNomor) {
+          sheet.deleteRow(i + 1);
+          return jsonResponse({ status: 'success', message: 'Data berhasil dihapus' });
+        }
+      }
+      return jsonResponse({ status: 'error', message: 'Nomor sertifikat tidak ditemukan' });
+    }
+
+    // Action: upsert (Create atau Update berdasarkan Nomor Sertifikat)
+    const record = payload.data || {};
+    record.updatedAt = new Date().toISOString();
+    const rowValues = HEADERS.map(h => record[h] !== undefined ? record[h] : '');
+    
+    let existingRowIndex = -1;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).trim() === String(record.nomor).trim()) {
+        existingRowIndex = i + 1;
+        break;
+      }
+    }
+
+    if (existingRowIndex > 0) {
+      sheet.getRange(existingRowIndex, 1, 1, HEADERS.length).setValues([rowValues]);
+      return jsonResponse({ status: 'success', message: 'Data diperbarui di Google Sheets' });
+    } else {
+      sheet.appendRow(rowValues);
+      return jsonResponse({ status: 'success', message: 'Data baru ditambahkan ke Google Sheets' });
+    }
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeAppsScriptModal()" class="px-5 py-2 bg-[#192a4e] text-white text-xs font-semibold rounded-xl hover:bg-[#111e38] transition">
+          Selesai &amp; Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. INITIAL STATE & DEFAULT DATA
+    const DEFAULT_RECORDS = [
+      {
+        nomor: "00000011319-DLC-EDUPOS-1126",
+        nama: "EDISON LEONARD",
+        nippos: "984413376",
+        keterangan: "yang telah menyelesaikan pelatihan AM Academy modul Contract Drafting / Perjanjian 2026",
+        labelNilai: "dengan nilai",
+        nilai: "95,00",
+        tanggal: "Ende, 01 November 2026",
+        jabatan: "Executive Manager",
+        pejabat: "HANNAN",
+        title: "SERTIFIKAT",
+        intro: "diberikan kepada :"
+      },
+      {
+        nomor: "00000011320-DLC-EDUPOS-1126",
+        nama: "ANINDYA PUTRI MAHARANI",
+        nippos: "984415821",
+        keterangan: "yang telah menyelesaikan pelatihan AM Academy modul Contract Drafting / Perjanjian 2026",
+        labelNilai: "dengan nilai",
+        nilai: "92,50",
+        tanggal: "Ende, 01 November 2026",
+        jabatan: "Executive Manager",
+        pejabat: "HANNAN",
+        title: "SERTIFIKAT",
+        intro: "diberikan kepada :"
+      }
+    ];
+
+    let records = [];
+    let gasWebAppUrl = 'https://script.google.com/macros/s/AKfycbzW9eOKk-MJP0PgngnbbLzjnjrEa5b2oAzuyraXGOZO_rtmeioEwhGWDXe6keisTE0/exec';
+    let isDrawing = false;
+
+    function updateConnectionBadge(status = gasWebAppUrl ? 'checking' : 'local') {
+      const badge = document.getElementById('db-status-badge');
+      const states = {
+        checking: ['Memeriksa Database...', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500'],
+        connected: ['Terhubung dengan Database', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-emerald-500'],
+        disconnected: ['Database Tidak Terhubung', 'bg-red-50 text-red-700 border-red-200', 'bg-red-500'],
+        local: ['Mode Lokal / Demo', 'bg-amber-50 text-amber-700 border-amber-200', 'bg-amber-500']
+      };
+      const [label, badgeClasses, dotClass] = states[status] || states.disconnected;
+
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeClasses}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>${label}`;
+    }
+
+    async function fetchRecordsFromSource() {
+      updateConnectionBadge('checking');
+
+      try {
+        const response = await fetch(gasWebAppUrl);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const result = await response.json();
+        if (result.status !== 'success' || !Array.isArray(result.data)) {
+          throw new Error(result.message || 'Respons database tidak valid');
+        }
+
+        records = result.data;
+        renderRecordsList();
+        updateConnectionBadge('connected');
+      } catch (error) {
+        console.error('Gagal memuat data Google Sheets:', error);
+        updateConnectionBadge('disconnected');
+      }
+    }
+
+    // 2. INITIALIZE ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderDecorativeDots();
+      initSignaturePad();
+      updatePreviewScale();
+      window.addEventListener('resize', updatePreviewScale);
+
+      // Tutup dropdown autocomplete jika klik di luar area input
+      document.addEventListener('click', (e) => {
+        const dropdown = document.getElementById('cert-suggestions-dropdown');
+        const input = document.getElementById('input-nomor');
+        if (dropdown && input && !dropdown.contains(e.target) && e.target !== input && !e.target.closest('[onclick*="toggleCertSuggestions"]')) {
+          dropdown.classList.add('hidden');
+        }
+      });
+
+      // Load saved GAS URL or local data
+      document.getElementById('gas-url-input').value = gasWebAppUrl;
+      updateConnectionBadge();
+
+      if (gasWebAppUrl) {
+        fetchRecordsFromSource();
+      } else {
+        const savedLocal = localStorage.getItem('cert_local_records');
+        records = savedLocal ? JSON.parse(savedLocal) : [...DEFAULT_RECORDS];
+        renderRecordsList();
+      }
+    });
+
+    // 3. GENERATE DECORATIVE DOTS SVG (Right Middle Pink & Right Bottom Navy)
+    function renderDecorativeDots() {
+      // Pink Dots (6 cols x 10 rows)
+      const pinkSvg = document.getElementById('pink-dots-svg');
+      let pinkHtml = '';
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 6; c++) {
+          pinkHtml += `<circle cx="${6 + c * 14.5}" cy="${6 + r * 22}" r="2.6" fill="#f29b91" />`;
+        }
+      }
+      pinkSvg.innerHTML = pinkHtml;
+
+      // Navy Diagonal/Step Dots (6 cols x 5 rows)
+      const navySvg = document.getElementById('navy-dots-svg');
+      let navyHtml = '';
+      const navyColor = document.getElementById('color-navy').value || '#192a4e';
+      // Pola tangga diagonal sesuai referensi gambar
+      const pattern = [
+        [1,1,1,0,0,0],
+        [1,1,1,0,0,0],
+        [1,1,1,1,1,1],
+        [0,0,1,1,1,1],
+        [0,0,1,1,1,1]
+      ];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 6; c++) {
+          if (pattern[r][c]) {
+            navyHtml += `<circle cx="${10 + c * 26}" cy="${10 + r * 30}" r="4.8" class="theme-fill-navy" fill="${navyColor}" />`;
+          }
+        }
+      }
+      navySvg.innerHTML = navyHtml;
+    }
+
+    // 4. RESPONSIVE SCALE FOR CERTIFICATE PREVIEW
+    function updatePreviewScale() {
+      const stage = document.getElementById('preview-stage');
+      const wrapper = document.getElementById('scale-wrapper');
+      const paper = document.getElementById('certificate-paper');
+      const zoomLabel = document.getElementById('zoom-percentage');
+      if (!stage || !wrapper || !paper) return;
+
+      const stagePadding = window.innerWidth < 640 ? 32 : 64;
+      const availableWidth = stage.clientWidth - stagePadding;
+      const baseWidth = 1181;
+      const baseHeight = 788;
+
+      let scale = Math.min(1, availableWidth / baseWidth);
+      scale = Math.max(0.25, scale);
+
+      paper.style.transform = `scale(${scale})`;
+      wrapper.style.width = `${baseWidth * scale}px`;
+      wrapper.style.height = `${baseHeight * scale}px`;
+      zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    // 5. TWO-WAY SYNC: FORM <-> CANVAS
+    function syncFromForm() {
+      document.getElementById('cert-title').textContent = document.getElementById('input-title').value;
+      document.getElementById('cert-nomor').textContent = document.getElementById('input-nomor').value;
+      document.getElementById('cert-intro').textContent = document.getElementById('input-intro').value;
+      document.getElementById('cert-nama').textContent = document.getElementById('input-nama').value;
+      document.getElementById('cert-nippos').textContent = document.getElementById('input-nippos').value;
+      document.getElementById('cert-keterangan').textContent = document.getElementById('input-keterangan').value;
+      document.getElementById('cert-label-nilai').textContent = document.getElementById('input-label-nilai').value;
+      document.getElementById('cert-nilai').textContent = document.getElementById('input-nilai').value;
+      document.getElementById('cert-tanggal').textContent = document.getElementById('input-tanggal').value;
+      document.getElementById('cert-jabatan').textContent = document.getElementById('input-jabatan').value;
+      document.getElementById('cert-pejabat').textContent = document.getElementById('input-pejabat').value;
+    }
+
+    function createNewBlankRecord() {
+      const fieldIds = [
+        'input-nomor',
+        'input-intro',
+        'input-nama',
+        'input-nippos',
+        'input-keterangan',
+        'input-label-nilai',
+        'input-nilai',
+        'input-tanggal',
+        'input-jabatan',
+        'input-pejabat'
+      ];
+      fieldIds.forEach(id => {
+        document.getElementById(id).value = '';
+      });
+
+      syncFromForm();
+      document.getElementById('cert-suggestions-dropdown').classList.add('hidden');
+      setLookupStatus('Formulir baru siap diisi', 'neutral');
+    }
+
+    function syncFromCanvas(field) {
+      const map = {
+        title: ['cert-title', 'input-title'],
+        nomor: ['cert-nomor', 'input-nomor'],
+        intro: ['cert-intro', 'input-intro'],
+        nama: ['cert-nama', 'input-nama'],
+        nippos: ['cert-nippos', 'input-nippos'],
+        keterangan: ['cert-keterangan', 'input-keterangan'],
+        labelNilai: ['cert-label-nilai', 'input-label-nilai'],
+        nilai: ['cert-nilai', 'input-nilai'],
+        tanggal: ['cert-tanggal', 'input-tanggal'],
+        jabatan: ['cert-jabatan', 'input-jabatan'],
+        pejabat: ['cert-pejabat', 'input-pejabat']
+      };
+      if (map[field]) {
+        const [certId, inputId] = map[field];
+        document.getElementById(inputId).value = document.getElementById(certId).innerText.trim();
+      }
+    }
+
+    function getCurrentFormData() {
+      return {
+        title: document.getElementById('input-title').value.trim(),
+        nomor: document.getElementById('input-nomor').value.trim(),
+        intro: document.getElementById('input-intro').value.trim(),
+        nama: document.getElementById('input-nama').value.trim(),
+        nippos: document.getElementById('input-nippos').value.trim(),
+        keterangan: document.getElementById('input-keterangan').value.trim(),
+        labelNilai: document.getElementById('input-label-nilai').value.trim(),
+        nilai: document.getElementById('input-nilai').value.trim(),
+        tanggal: document.getElementById('input-tanggal').value.trim(),
+        jabatan: document.getElementById('input-jabatan').value.trim(),
+        pejabat: document.getElementById('input-pejabat').value.trim()
+      };
+    }
+
+    async function saveCurrentRecord() {
+      const record = getCurrentFormData();
+      if (!record.nomor || !record.nama) {
+        showToast('Nomor sertifikat dan nama penerima wajib diisi', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-top');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>';
+      lucide.createIcons();
+
+      try {
+        if (!gasWebAppUrl) throw new Error('URL database belum diatur');
+
+        const response = await fetch(gasWebAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'upsert', data: record })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const result = await response.json();
+        if (result.status !== 'success') {
+          throw new Error(result.message || 'Server menolak penyimpanan');
+        }
+
+        await fetchRecordsFromSource();
+        showToast(result.message || 'Data berhasil disimpan ke Google Sheets', 'success');
+      } catch (error) {
+        console.error('Gagal menyimpan data ke Google Sheets:', error);
+        updateConnectionBadge('disconnected');
+        showToast(`Gagal menyimpan data: ${error.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    function loadRecordToEditor(rec) {
+      document.getElementById('input-title').value = rec.title || 'SERTIFIKAT';
+      document.getElementById('input-nomor').value = rec.nomor || '';
+      document.getElementById('input-intro').value = rec.intro || 'diberikan kepada :';
+      document.getElementById('input-nama').value = rec.nama || '';
+      document.getElementById('input-nippos').value = rec.nippos || '';
+      document.getElementById('input-keterangan').value = rec.keterangan || '';
+      document.getElementById('input-label-nilai').value = rec.labelNilai || 'dengan nilai';
+      document.getElementById('input-nilai').value = rec.nilai || '';
+      document.getElementById('input-tanggal').value = rec.tanggal || '';
+      document.getElementById('input-jabatan').value = rec.jabatan || '';
+      document.getElementById('input-pejabat').value = rec.pejabat || '';
+      syncFromForm();
+      showToast(`Memuat sertifikat: ${rec.nama}`, 'info');
+    }
+
+    function generateRandomCertNumber() {
+      const rand = Math.floor(10000 + Math.random() * 89999);
+      document.getElementById('input-nomor').value = `000000${rand}-DLC-EDUPOS-1126`;
+      syncFromForm();
+      setLookupStatus('Nomor baru dibuat', 'neutral');
+    }
+
+    // 5B. PENCARIAN & AUTOCOMPLETE BERDASARKAN NOMOR SERTIFIKAT
+    function setLookupStatus(text, tone = 'neutral') {
+      const el = document.getElementById('lookup-status-text');
+      if (!el) return;
+      const styles = {
+        neutral: 'text-[11px] font-medium text-slate-400',
+        searching: 'text-[11px] font-semibold text-blue-600 animate-pulse',
+        found: 'text-[11px] font-semibold text-emerald-600',
+        notfound: 'text-[11px] font-medium text-amber-600'
+      };
+      el.className = styles[tone] || styles.neutral;
+      el.textContent = text;
+    }
+
+    function handleCertNumberInput() {
+      syncFromForm();
+      const rawVal = document.getElementById('input-nomor').value.trim();
+      showCertSuggestions();
+
+      if (!rawVal) {
+        setLookupStatus('Ketik nomor lalu tekan Enter', 'neutral');
+        return;
+      }
+
+      // Auto-load seketika jika nomor yang diketik cocok persis (exact match) di cache database
+      const exactMatch = records.find(
+        r => String(r.nomor || '').trim().toLowerCase() === rawVal.toLowerCase()
+      );
+      if (exactMatch) {
+        loadRecordToEditor(exactMatch, false);
+        setLookupStatus(`✓ Ditemukan: ${exactMatch.nama}`, 'found');
+      } else {
+        setLookupStatus('Tekan Enter / Panggil untuk cari', 'neutral');
+      }
+    }
+
+    function handleCertNumberKeydown(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        document.getElementById('cert-suggestions-dropdown').classList.add('hidden');
+        lookupCertificateByNumber();
+      } else if (event.key === 'Escape') {
+        document.getElementById('cert-suggestions-dropdown').classList.add('hidden');
+      }
+    }
+
+    function toggleCertSuggestions() {
+      const dropdown = document.getElementById('cert-suggestions-dropdown');
+      if (dropdown.classList.contains('hidden')) {
+        showCertSuggestions(true);
+      } else {
+        dropdown.classList.add('hidden');
+      }
+    }
+
+    function showCertSuggestions(showAll = false) {
+      const dropdown = document.getElementById('cert-suggestions-dropdown');
+      const query = showAll ? '' : document.getElementById('input-nomor').value.trim().toLowerCase();
+
+      const matches = records.filter(r =>
+        !query ||
+        String(r.nomor || '').toLowerCase().includes(query) ||
+        String(r.nama || '').toLowerCase().includes(query) ||
+        String(r.nippos || '').toLowerCase().includes(query)
+      ).slice(0, 15);
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `
+          <div class="px-3 py-2.5 text-xs text-slate-400 italic">
+            Tidak ada nomor sertifikat yang cocok di daftar lokal. Klik <strong>Panggil</strong> untuk cek langsung ke Google Sheets.
+          </div>`;
+      } else {
+        dropdown.innerHTML = matches.map(rec => `
+          <button type="button"
+            onclick='selectSuggestionRecord(${JSON.stringify(rec).replace(/'/g, "&apos;")})'
+            class="w-full text-left px-3 py-2 hover:bg-slate-50 transition flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-semibold text-[#192a4e] truncate">${rec.nomor}</div>
+              <div class="text-[11px] text-slate-600 truncate">${rec.nama} <span class="text-slate-400">(${rec.nippos || '-'})</span></div>
+            </div>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Muat
+            </span>
+          </button>
+        `).join('');
+      }
+      dropdown.classList.remove('hidden');
+    }
+
+    function selectSuggestionRecord(rec) {
+      document.getElementById('cert-suggestions-dropdown').classList.add('hidden');
+      loadRecordToEditor(rec, true);
+      setLookupStatus(`✓ Dimuat: ${rec.nama}`, 'found');
+    }
+
+    async function lookupCertificateByNumber() {
+      const targetNomor = document.getElementById('input-nomor').value.trim();
+      if (!targetNomor) {
+        showToast('Masukkan Nomor Sertifikat terlebih dahulu', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-lookup-cert');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Cari...</span>`;
+      lucide.createIcons();
+      setLookupStatus('Mencari di database...', 'searching');
+
+      try {
+        // 1. Jika terhubung ke Google Sheets, lakukan query langsung ke Apps Script (?action=getByNo&no=...)
+        if (gasWebAppUrl) {
+          const separator = gasWebAppUrl.includes('?') ? '&' : '?';
+          const url = `${gasWebAppUrl}${separator}action=getByNo&no=${encodeURIComponent(targetNomor)}`;
+          const res = await fetch(url);
+          const json = await res.json();
+
+          if (json.status === 'success' && json.found && json.record) {
+            // Sinkronkan juga ke cache records lokal
+            const idx = records.findIndex(r => String(r.nomor).trim().toLowerCase() === targetNomor.toLowerCase());
+            if (idx >= 0) records[idx] = json.record;
+            else records.unshift(json.record);
+            renderRecordsList();
+
+            loadRecordToEditor(json.record, true);
+            setLookupStatus(`✓ Ditemukan di Sheets: ${json.record.nama}`, 'found');
+            return;
+          } else if (json.status === 'success' && json.found === false) {
+            setLookupStatus('Nomor belum terdaftar di Google Sheets', 'notfound');
+            showToast(`Nomor "${targetNomor}" belum terdaftar di Google Sheets`, 'info');
+            return;
+          }
+        }
+
+        // 2. Pencarian di database lokal / cache
+        const localFound = records.find(
+          r => String(r.nomor || '').trim().toLowerCase() === targetNomor.toLowerCase()
+        );
+        if (localFound) {
+          loadRecordToEditor(localFound, true);
+          setLookupStatus(`✓ Ditemukan: ${localFound.nama}`, 'found');
+        } else {
+          setLookupStatus('Nomor belum terdaftar di database', 'notfound');
+          showToast(`Nomor "${targetNomor}" tidak ditemukan di database`, 'info');
+        }
+      } catch (err) {
+        console.error(err);
+        // Fallback ke cache lokal jika request jaringan gagal
+        const fallback = records.find(
+          r => String(r.nomor || '').trim().toLowerCase() === targetNomor.toLowerCase()
+        );
+        if (fallback) {
+          loadRecordToEditor(fallback, true);
+          setLookupStatus(`✓ Dimuat dari cache: ${fallback.nama}`, 'found');
+        } else {
+          setLookupStatus('Gagal memeriksa ke server', 'notfound');
+          showToast('Gagal memanggil data dari Google Sheets', 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    async function deleteRecord(nomor, event) {
+      event.stopPropagation();
+      try {
+        if (gasWebAppUrl) {
+          const res = await fetch(gasWebAppUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'delete', nomor })
+          });
+          const json = await res.json();
+          if (json.status === 'success') {
+            showToast('Data dihapus dari Google Sheets', 'success');
+            await fetchRecordsFromSource();
+          } else {
+            throw new Error(json.message);
+          }
+        } else {
+          records = records.filter(r => r.nomor !== nomor);
+          localStorage.setItem('cert_local_records', JSON.stringify(records));
+          renderRecordsList();
+          showToast('Data dihapus dari database lokal', 'info');
+        }
+      } catch (err) {
+        showToast('Gagal menghapus data', 'error');
+      }
+    }
+
+    function renderRecordsList() {
+      const container = document.getElementById('records-list-container');
+      const query = (document.getElementById('db-search-input').value || '').toLowerCase();
+      
+      const filtered = records.filter(r =>
+        (r.nama || '').toLowerCase().includes(query) ||
+        (r.nomor || '').toLowerCase().includes(query) ||
+        (r.nippos || '').toLowerCase().includes(query)
+      );
+
+      document.getElementById('record-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 border border-dashed border-slate-200 rounded-xl text-xs text-slate-400">
+            Belum ada data sertifikat yang cocok. Klik <strong>Simpan Data</strong> untuk menambahkan.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(rec => `
+        <div onclick='loadRecordToEditor(${JSON.stringify(rec).replace(/'/g, "&apos;")})'
+             class="group p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#192a4e] rounded-xl cursor-pointer transition flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-xs text-slate-900 truncate">${rec.nama || '-'}</div>
+            <div class="text-[11px] text-slate-500 font-mono truncate">${rec.nomor || '-'}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">ID: ${rec.nippos || '-'} &bull; Nilai: <strong class="text-slate-700">${rec.nilai || '-'}</strong></div>
+          </div>
+          <button onclick="deleteRecord('${rec.nomor}', event)" title="Hapus" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg opacity-80 group-hover:opacity-100 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // 10. EXPORT TO FULL HD JPG (3544 x 2363 px)
+    async function exportFullHDJpg() {
+      const btn = document.getElementById('btn-export-jpg');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Merender Full HD...</span>`;
+      lucide.createIcons();
+
+      try {
+        // Clone sertifikat di container tersembunyi pada skala 1:1 (1181x788) agar bebas dari CSS transform zoom
+        const originalPaper = document.getElementById('certificate-paper');
+        const clone = originalPaper.cloneNode(true);
+        
+        const staging = document.createElement('div');
+        staging.style.position = 'fixed';
+        staging.style.left = '-9999px';
+        staging.style.top = '0';
+        staging.style.width = '1181px';
+        staging.style.height = '788px';
+        staging.style.zIndex = '-1';
+        
+        clone.style.transform = 'none';
+        clone.style.boxShadow = 'none';
+        clone.style.width = '1181px';
+        clone.style.height = '788px';
+        
+        staging.appendChild(clone);
+        document.body.appendChild(staging);
+
+        // Render dengan scale 3 -> 1181*3 = 3543px, 788*3 = 2364px (Full HD+ 300 DPI)
+        const canvas = await html2canvas(clone, {
+          scale: 3,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          width: 1181,
+          height: 788,
+          logging: false
+        });
+
+        document.body.removeChild(staging);
+
+        // Pastikan dimensi tepat 3544 x 2363 px
+        const finalCanvas = document.createElement('canvas');
+        finalCanvas.width = 3544;
+        finalCanvas.height = 2363;
+        const fCtx = finalCanvas.getContext('2d');
+        fCtx.fillStyle = '#ffffff';
+        fCtx.fillRect(0, 0, 3544, 2363);
+        fCtx.drawImage(canvas, 0, 0, 3544, 2363);
+
+        const namaFile = (document.getElementById('input-nama').value || 'SERTIFIKAT')
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        const link = document.createElement('a');
+        link.download = `SERTIFIKAT_${namaFile}_FullHD.jpg`;
+        link.href = finalCanvas.toDataURL('image/jpeg', 0.96);
+        link.click();
+
+        showToast('Sertifikat JPG Full HD (3544×2363 px) berhasil diunduh!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Terjadi kesalahan saat merender JPG', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    // 11. MODAL & TOAST HELPERS
+    function openAppsScriptModal() {
+      document.getElementById('gas-modal').classList.remove('hidden');
+    }
+
+    function closeAppsScriptModal() {
+      document.getElementById('gas-modal').classList.add('hidden');
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('gas-code-block').innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const btn = document.getElementById('btn-copy-gas');
+      btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> Tersalin!`;
+      lucide.createIcons();
+      showToast('Kode Google Apps Script disalin ke clipboard', 'success');
+      setTimeout(() => {
+        btn.innerHTML = `<i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kode`;
+        lucide.createIcons();
+      }, 2000);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
