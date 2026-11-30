@@ -233,9 +233,6 @@
                     <i data-lucide="search" class="w-3.5 h-3.5"></i>
                     <span>Panggil</span>
                   </button>
-                  <button type="button" onclick="generateRandomCertNumber()" title="Buat Nomor Baru Acak" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium shrink-0 transition">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                  </button>
                 </div>
 
                 <!-- Dropdown Autocomplete Saran Nomor Sertifikat -->
@@ -829,11 +826,12 @@ function jsonResponse(obj) {
       updateConnectionBadge();
 
       if (gasWebAppUrl) {
-        fetchRecordsFromSource();
+        fetchRecordsFromSource().finally(() => createNewBlankRecord());
       } else {
         const savedLocal = localStorage.getItem('cert_local_records');
         records = savedLocal ? JSON.parse(savedLocal) : [...DEFAULT_RECORDS];
         renderRecordsList();
+        createNewBlankRecord();
       }
     });
 
@@ -928,6 +926,7 @@ function jsonResponse(obj) {
 
       syncFromForm();
       document.getElementById('cert-suggestions-dropdown').classList.add('hidden');
+      generateRandomCertNumber();
       setLookupStatus('Formulir baru siap diisi', 'neutral');
     }
 
@@ -1017,6 +1016,7 @@ function jsonResponse(obj) {
         }
 
         await fetchRecordsFromSource();
+        createNewBlankRecord();
         showToast(result.message || 'Data berhasil disimpan ke Google Sheets', 'success');
       } catch (error) {
         console.error('Gagal menyimpan data ke Google Sheets:', error);
@@ -1046,8 +1046,26 @@ function jsonResponse(obj) {
     }
 
     function generateRandomCertNumber() {
-      const rand = Math.floor(10000 + Math.random() * 89999);
-      document.getElementById('input-nomor').value = `000000${rand}-ENDE`;
+      let maxSuffix = 11318;
+      const usedNumbers = new Set();
+
+      records.forEach(record => {
+        const nomor = String(record.nomor || '').trim();
+        usedNumbers.add(nomor.toLowerCase());
+        const match = nomor.match(/^0*(\d+)-ENDE$/i);
+        if (match) {
+          maxSuffix = Math.max(maxSuffix, Number(match[1]));
+        }
+      });
+
+      let nextSuffix = maxSuffix + 1;
+      let nextNomor = `000000${nextSuffix}-ENDE`;
+      while (usedNumbers.has(nextNomor.toLowerCase())) {
+        nextSuffix += 1;
+        nextNomor = `000000${nextSuffix}-ENDE`;
+      }
+
+      document.getElementById('input-nomor').value = nextNomor;
       syncFromForm();
       setLookupStatus('Nomor baru dibuat', 'neutral');
     }
