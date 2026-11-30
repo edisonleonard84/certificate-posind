@@ -143,6 +143,46 @@
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 
+  <div id="login-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 bg-cover bg-center bg-no-repeat p-4" style="background-image: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)), url('./background.webp');">
+    <form onsubmit="loginUser(event)" class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-2xl sm:p-9">
+      <div class="mx-auto mb-5 flex h-16 w-20 items-center justify-center">
+        <img src="./posind-logo.png" alt="POS IND Logistik Indonesia" class="max-h-16 w-full object-contain" />
+      </div>
+      <div class="mb-7 text-center">
+        <h1 class="text-xl font-extrabold text-slate-900">Web Genret Sertifikat</h1>
+        <p class="mt-1 text-sm font-medium text-slate-600">PT Pos Indonesia (Persero)</p>
+        <p class="text-sm text-slate-500">Kantor Pos Ende 86300</p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label for="login-username" class="mb-1.5 block text-sm font-semibold text-slate-700">Username</label>
+          <input id="login-username" type="text" autocomplete="username" required class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none transition focus:border-[#192a4e] focus:ring-2 focus:ring-[#192a4e]/20" placeholder="Masukkan username" />
+        </div>
+        <div>
+          <label for="login-password" class="mb-1.5 block text-sm font-semibold text-slate-700">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm outline-none transition focus:border-[#192a4e] focus:ring-2 focus:ring-[#192a4e]/20" placeholder="Masukkan password" />
+        </div>
+        <p id="login-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+        <button id="login-submit" type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#192a4e] px-4 py-3 text-sm font-bold text-white shadow transition hover:bg-[#111e38] disabled:cursor-not-allowed disabled:opacity-60">
+          <i data-lucide="log-in" class="h-4 w-4"></i>
+          Masuk
+        </button>
+        <button type="button" onclick="toggleLoginConnectionSettings()" class="w-full text-center text-xs font-semibold text-[#192a4e] hover:underline">
+          Setelan koneksi database
+        </button>
+        <div id="login-connection-settings" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <label for="login-gas-url" class="mb-1.5 block text-xs font-semibold text-slate-700">URL Google Apps Script Web App</label>
+          <input id="login-gas-url" type="url" autocomplete="url" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-[#192a4e] focus:ring-2 focus:ring-[#192a4e]/20" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button type="button" onclick="saveLoginGasUrl()" class="mt-2 rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-900">
+            Simpan URL
+          </button>
+          <p id="login-gas-status" class="mt-2 hidden text-xs text-emerald-700" role="status"></p>
+        </div>
+      </div>
+      <p class="mt-5 text-center text-xs text-slate-400">Akun dikelola melalui database pengguna.</p>
+    </form>
+  </div>
+
   <!-- TOP NAVBAR -->
   <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
     <div class="flex items-center gap-3">
@@ -163,6 +203,15 @@
 
     <!-- Action Buttons -->
     <div class="flex items-center gap-2 flex-wrap">
+      <div id="active-user-profile" class="hidden items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+        <div class="text-right leading-tight">
+          <div id="active-user-name" class="text-xs font-bold text-slate-800"></div>
+          <div id="active-user-role" class="text-[10px] text-slate-500"></div>
+        </div>
+        <button type="button" onclick="logoutUser()" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-white hover:text-red-600" title="Keluar">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+        </button>
+      </div>
       <button onclick="saveCurrentRecord()" id="btn-save-top" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
         <i data-lucide="database" class="w-4 h-4"></i>
         <span>Simpan Data</span>
@@ -605,7 +654,9 @@
             <li>Hapus semua kode default di editor, lalu tempel (paste) kode <code>Code.gs</code> di bawah ini.</li>
             <li>Klik tombol <strong>Terapkan (Deploy) &rarr; Deployment baru (New deployment)</strong>.</li>
             <li>Pilih jenis <strong>Aplikasi web (Web app)</strong>, atur <em>Yang memiliki akses (Who has access)</em> menjadi <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong>.</li>
+            <li>Pastikan spreadsheet memiliki sheet <strong>users</strong> dengan header <code>username</code>, <code>password</code>, <code>displayName</code>, dan <code>role_user</code> di baris pertama.</li>
             <li>Salin <strong>URL Aplikasi Web</strong> yang muncul, tempel di tab <strong>Google Sheets</strong> pada aplikasi ini, dan klik <strong>Hubungkan &amp; Muat</strong>.</li>
+            <li>Setelah memperbarui kode, simpan dan terapkan sebagai versi baru Web App agar login dan proteksi database aktif.</li>
           </ol>
         </div>
 
@@ -641,6 +692,16 @@ function getOrCreateSheet() {
 
 function doGet(e) {
   try {
+    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'list';
+    if (action === 'authCheck') {
+      return jsonResponse({ status: 'success', authEnabled: true });
+    }
+
+    const user = getAuthenticatedUser(e && e.parameter ? e.parameter.token : '');
+    if (!user) {
+      return jsonResponse({ status: 'unauthorized', message: 'Sesi login berakhir. Silakan masuk kembali.' });
+    }
+
     const sheet = getOrCreateSheet();
     const rows = sheet.getDataRange().getValues();
     if (rows.length <= 1) {
@@ -654,7 +715,6 @@ function doGet(e) {
     });
 
     // Mendukung pemanggilan spesifik berdasarkan Nomor Sertifikat (?action=getByNo&no=...)
-    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'list';
     if (action === 'getByNo') {
       const targetNo = String(e.parameter.no || '').trim().toLowerCase();
       const found = data.find(item => String(item.nomor || '').trim().toLowerCase() === targetNo);
@@ -674,6 +734,56 @@ function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
     const action = payload.action || 'upsert';
+
+    if (action === 'login') {
+      const username = String(payload.username || '').trim();
+      const password = String(payload.password || '');
+      const usersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('users');
+      if (!username || !password || !usersSheet) {
+        return jsonResponse({ status: 'error', message: 'Username atau password tidak valid' });
+      }
+
+      const userRows = usersSheet.getDataRange().getDisplayValues();
+      const userHeaders = userRows.length ? userRows[0].map(value => String(value).trim().toLowerCase()) : [];
+      const usernameColumn = userHeaders.indexOf('username');
+      const passwordColumn = userHeaders.indexOf('password');
+      const displayNameColumn = userHeaders.indexOf('displayname');
+      const roleColumn = userHeaders.indexOf('role_user');
+      if ([usernameColumn, passwordColumn, displayNameColumn, roleColumn].some(index => index < 0)) {
+        return jsonResponse({ status: 'error', message: 'Username atau password tidak valid' });
+      }
+
+      let authenticatedUser = null;
+      for (let i = 1; i < userRows.length; i++) {
+        if (String(userRows[i][usernameColumn]).trim() === username &&
+            String(userRows[i][passwordColumn]) === password) {
+          authenticatedUser = {
+            username: username,
+            displayName: String(userRows[i][displayNameColumn]).trim(),
+            role: String(userRows[i][roleColumn]).trim()
+          };
+          break;
+        }
+      }
+      if (!authenticatedUser) {
+        return jsonResponse({ status: 'error', message: 'Username atau password tidak valid' });
+      }
+
+      const token = Utilities.getUuid();
+      CacheService.getScriptCache().put('cert_session_' + token, JSON.stringify(authenticatedUser), 21600);
+      return jsonResponse({ status: 'success', token: token, user: authenticatedUser });
+    }
+
+    if (action === 'logout') {
+      CacheService.getScriptCache().remove('cert_session_' + String(payload.token || ''));
+      return jsonResponse({ status: 'success' });
+    }
+
+    const user = getAuthenticatedUser(payload.token);
+    if (!user) {
+      return jsonResponse({ status: 'unauthorized', message: 'Sesi login berakhir. Silakan masuk kembali.' });
+    }
+
     const sheet = getOrCreateSheet();
     const rows = sheet.getDataRange().getValues();
     
@@ -711,6 +821,12 @@ function doPost(e) {
   } catch (err) {
     return jsonResponse({ status: 'error', message: err.toString() });
   }
+}
+
+function getAuthenticatedUser(token) {
+  if (!token) return null;
+  const cachedUser = CacheService.getScriptCache().get('cert_session_' + String(token));
+  return cachedUser ? JSON.parse(cachedUser) : null;
 }
 
 function jsonResponse(obj) {
@@ -805,6 +921,133 @@ function jsonResponse(obj) {
     let gasWebAppUrl = 'https://script.google.com/macros/s/AKfycbzW9eOKk-MJP0PgngnbbLzjnjrEa5b2oAzuyraXGOZO_rtmeioEwhGWDXe6keisTE0/exec';
     let isDrawing = false;
 
+    function getAuthSession() {
+      const savedSession = sessionStorage.getItem('cert_auth_session');
+      if (!savedSession) return null;
+
+      try {
+        const session = JSON.parse(savedSession);
+        return session && session.token && session.user ? session : null;
+      } catch (error) {
+        console.error('Sesi login lokal tidak valid:', error);
+        sessionStorage.removeItem('cert_auth_session');
+        return null;
+      }
+    }
+
+    function showLoginScreen(message = '') {
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('active-user-profile').classList.add('hidden');
+      document.getElementById('active-user-profile').classList.remove('flex');
+      const error = document.getElementById('login-error');
+      error.textContent = message;
+      error.classList.toggle('hidden', !message);
+    }
+
+    function showAuthenticatedUser(user) {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('active-user-name').textContent = user.displayName || user.username;
+      document.getElementById('active-user-role').textContent = user.role || '';
+      document.getElementById('active-user-profile').classList.remove('hidden');
+      document.getElementById('active-user-profile').classList.add('flex');
+    }
+
+    function endAuthSession(message) {
+      sessionStorage.removeItem('cert_auth_session');
+      showLoginScreen(message);
+    }
+
+    async function loginUser(event) {
+      event.preventDefault();
+      const button = document.getElementById('login-submit');
+      const error = document.getElementById('login-error');
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      error.textContent = '';
+      error.classList.add('hidden');
+      button.disabled = true;
+      button.innerHTML = '<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i> Memeriksa...';
+      lucide.createIcons();
+
+      try {
+        if (!gasWebAppUrl) throw new Error('URL database belum diatur');
+
+        const checkSeparator = gasWebAppUrl.includes('?') ? '&' : '?';
+        const checkResponse = await fetch(`${gasWebAppUrl}${checkSeparator}action=authCheck`);
+        if (!checkResponse.ok) throw new Error(`HTTP ${checkResponse.status}`);
+        const capabilities = await checkResponse.json();
+        if (capabilities.authEnabled !== true) {
+          document.getElementById('login-connection-settings').classList.remove('hidden');
+          throw new Error('Web App belum memakai kode login terbaru. Perbarui dan deploy Apps Script; jika membuat deployment baru, simpan URL /exec yang baru di Setelan koneksi.');
+        }
+
+        const response = await fetch(gasWebAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', username, password })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const result = await response.json();
+        if (result.status !== 'success' || !result.token || !result.user) {
+          throw new Error(result.message || 'Login gagal');
+        }
+
+        sessionStorage.setItem('cert_auth_session', JSON.stringify({
+          token: result.token,
+          user: result.user
+        }));
+        document.getElementById('login-password').value = '';
+        showAuthenticatedUser(result.user);
+        await initializeAuthenticatedApp();
+      } catch (loginError) {
+        console.error('Gagal login:', loginError);
+        error.textContent = loginError.message === 'Username atau password tidak valid'
+          ? loginError.message
+          : `Login gagal: ${loginError.message}`;
+        error.classList.remove('hidden');
+      } finally {
+        button.disabled = false;
+        button.innerHTML = '<i data-lucide="log-in" class="h-4 w-4"></i> Masuk';
+        lucide.createIcons();
+      }
+    }
+
+    async function logoutUser() {
+      const session = getAuthSession();
+      try {
+        if (session && gasWebAppUrl) {
+          const response = await fetch(gasWebAppUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'logout', token: session.token })
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }
+      } catch (error) {
+        console.error('Gagal menutup sesi di server:', error);
+        showToast('Tidak dapat menghubungi server; sesi lokal tetap ditutup.', 'error');
+      }
+
+      endAuthSession('');
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-username').focus();
+    }
+
+    async function initializeAuthenticatedApp() {
+      document.getElementById('gas-url-input').value = gasWebAppUrl;
+      updateConnectionBadge();
+
+      if (gasWebAppUrl) {
+        await fetchRecordsFromSource();
+      } else {
+        const savedLocal = localStorage.getItem('cert_local_records');
+        records = savedLocal ? JSON.parse(savedLocal) : [...DEFAULT_RECORDS];
+        renderRecordsList();
+      }
+      createNewBlankRecord();
+    }
+
     function updateConnectionBadge(status = gasWebAppUrl ? 'checking' : 'local') {
       const badge = document.getElementById('db-status-badge');
       const states = {
@@ -823,10 +1066,17 @@ function jsonResponse(obj) {
       updateConnectionBadge('checking');
 
       try {
-        const response = await fetch(gasWebAppUrl);
+        const session = getAuthSession();
+        if (!session) throw new Error('Sesi login tidak ditemukan');
+        const separator = gasWebAppUrl.includes('?') ? '&' : '?';
+        const response = await fetch(`${gasWebAppUrl}${separator}token=${encodeURIComponent(session.token)}`);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const result = await response.json();
+        if (result.status === 'unauthorized') {
+          endAuthSession(result.message || 'Silakan masuk kembali');
+          return false;
+        }
         if (result.status !== 'success' || !Array.isArray(result.data)) {
           throw new Error(result.message || 'Respons database tidak valid');
         }
@@ -834,9 +1084,11 @@ function jsonResponse(obj) {
         records = result.data;
         renderRecordsList();
         updateConnectionBadge('connected');
+        return true;
       } catch (error) {
         console.error('Gagal memuat data Google Sheets:', error);
         updateConnectionBadge('disconnected');
+        return false;
       }
     }
 
@@ -857,17 +1109,17 @@ function jsonResponse(obj) {
         }
       });
 
-      // Load saved GAS URL or local data
-      document.getElementById('gas-url-input').value = gasWebAppUrl;
-      updateConnectionBadge();
+      const savedGasUrl = localStorage.getItem('cert_gas_url');
+      if (savedGasUrl) gasWebAppUrl = savedGasUrl;
+      document.getElementById('login-gas-url').value = gasWebAppUrl;
 
-      if (gasWebAppUrl) {
-        fetchRecordsFromSource().finally(() => createNewBlankRecord());
+      const session = getAuthSession();
+      if (session) {
+        showAuthenticatedUser(session.user);
+        initializeAuthenticatedApp();
       } else {
-        const savedLocal = localStorage.getItem('cert_local_records');
-        records = savedLocal ? JSON.parse(savedLocal) : [...DEFAULT_RECORDS];
-        renderRecordsList();
-        createNewBlankRecord();
+        showLoginScreen();
+        updateConnectionBadge('checking');
       }
     });
 
@@ -1042,11 +1294,18 @@ function jsonResponse(obj) {
         const response = await fetch(gasWebAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'upsert', data: record })
+          body: JSON.stringify({
+            action: 'upsert',
+            token: getAuthSession().token,
+            data: record
+          })
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const result = await response.json();
+        if (result.status === 'unauthorized') {
+          endAuthSession(result.message || 'Silakan masuk kembali');
+        }
         if (result.status !== 'success') {
           throw new Error(result.message || 'Server menolak penyimpanan');
         }
@@ -1219,10 +1478,16 @@ function jsonResponse(obj) {
         // 1. Jika terhubung ke Google Sheets, lakukan query langsung ke Apps Script (?action=getByNo&no=...)
         if (gasWebAppUrl) {
           const separator = gasWebAppUrl.includes('?') ? '&' : '?';
-          const url = `${gasWebAppUrl}${separator}action=getByNo&no=${encodeURIComponent(targetNomor)}`;
+          const session = getAuthSession();
+          if (!session) throw new Error('Sesi login tidak ditemukan');
+          const url = `${gasWebAppUrl}${separator}action=getByNo&no=${encodeURIComponent(targetNomor)}&token=${encodeURIComponent(session.token)}`;
           const res = await fetch(url);
           const json = await res.json();
 
+          if (json.status === 'unauthorized') {
+            endAuthSession(json.message || 'Silakan masuk kembali');
+            return;
+          }
           if (json.status === 'success' && json.found && json.record) {
             // Sinkronkan juga ke cache records lokal
             const idx = records.findIndex(r => String(r.nomor).trim().toLowerCase() === targetNomor.toLowerCase());
@@ -1278,9 +1543,17 @@ function jsonResponse(obj) {
           const res = await fetch(gasWebAppUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'delete', nomor })
+            body: JSON.stringify({
+              action: 'delete',
+              token: getAuthSession().token,
+              nomor
+            })
           });
           const json = await res.json();
+          if (json.status === 'unauthorized') {
+            endAuthSession(json.message || 'Silakan masuk kembali');
+            throw new Error(json.message);
+          }
           if (json.status === 'success') {
             showToast('Data dihapus dari Google Sheets', 'success');
             await fetchRecordsFromSource();
@@ -1408,6 +1681,39 @@ function jsonResponse(obj) {
     // 11. MODAL & TOAST HELPERS
     function openAppsScriptModal() {
       document.getElementById('gas-modal').classList.remove('hidden');
+    }
+
+    function toggleLoginConnectionSettings() {
+      document.getElementById('login-connection-settings').classList.toggle('hidden');
+    }
+
+    function saveLoginGasUrl() {
+      const input = document.getElementById('login-gas-url');
+      const status = document.getElementById('login-gas-status');
+      const url = input.value.trim();
+
+      try {
+        const parsedUrl = new URL(url);
+        if (parsedUrl.protocol !== 'https:' ||
+            parsedUrl.hostname !== 'script.google.com' ||
+            !/^\/macros\/s\/[^/]+\/exec\/?$/.test(parsedUrl.pathname)) {
+          throw new Error('Format URL tidak sesuai');
+        }
+
+        gasWebAppUrl = url;
+        localStorage.setItem('cert_gas_url', url);
+        document.getElementById('gas-url-input').value = url;
+        status.textContent = 'URL tersimpan. Coba masuk kembali.';
+        status.classList.remove('hidden');
+        status.classList.remove('text-red-700');
+        status.classList.add('text-emerald-700');
+        document.getElementById('login-error').classList.add('hidden');
+      } catch (error) {
+        status.textContent = 'Masukkan URL Web App HTTPS yang berakhiran /exec.';
+        status.classList.remove('hidden');
+        status.classList.remove('text-emerald-700');
+        status.classList.add('text-red-700');
+      }
     }
 
     function closeAppsScriptModal() {
