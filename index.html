@@ -168,7 +168,7 @@
         <span>Simpan Data</span>
       </button>
 
-      <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+      <button onclick="openPrintSettingsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
         <i data-lucide="printer" class="w-4 h-4"></i>
         <span class="hidden sm:inline">Cetak / PDF</span>
       </button>
@@ -724,6 +724,41 @@ function jsonResponse(obj) {
       <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
         <button onclick="closeAppsScriptModal()" class="px-5 py-2 bg-[#192a4e] text-white text-xs font-semibold rounded-xl hover:bg-[#111e38] transition">
           Selesai &amp; Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT SETTINGS REMINDER -->
+  <div id="print-settings-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+          <i data-lucide="printer" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900">Periksa Setelan Printer</h3>
+          <p class="text-xs text-slate-500">Sebelum mencetak sertifikat</p>
+        </div>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-700">
+        <ul class="space-y-2">
+          <li><strong>Ukuran kertas:</strong> A4 (210 × 297 mm), landscape</li>
+          <li><strong>Margin:</strong> Tidak ada</li>
+          <li><strong>Skala:</strong> 100%</li>
+          <li><strong>Cetak tanpa tepi:</strong> Aktifkan di preferensi printer jika tersedia</li>
+        </ul>
+        <p class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
+          Setelan printer tidak dapat diubah otomatis dari halaman web. Opsi tanpa tepi bergantung pada dukungan printer.
+        </p>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+        <button onclick="closePrintSettingsModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100">
+          Batal
+        </button>
+        <button onclick="continueToPrint()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#192a4e] rounded-lg hover:bg-[#111e38]">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          Lanjut Cetak
         </button>
       </div>
     </div>
@@ -1377,6 +1412,20 @@ function jsonResponse(obj) {
 
     function closeAppsScriptModal() {
       document.getElementById('gas-modal').classList.add('hidden');
+    }
+
+    function openPrintSettingsModal() {
+      document.getElementById('print-settings-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePrintSettingsModal() {
+      document.getElementById('print-settings-modal').classList.add('hidden');
+    }
+
+    function continueToPrint() {
+      closePrintSettingsModal();
+      window.print();
     }
 
     function copyAppsScriptCode() {
