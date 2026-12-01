@@ -326,7 +326,11 @@
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-200 flex items-center justify-end gap-2">
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+            <label for="toggle-cap-ttd" class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="toggle-cap-ttd" onchange="toggleCapTtd()" class="rounded text-[#192a4e] focus:ring-[#192a4e]" />
+              Cap &amp; TTD
+            </label>
             <button onclick="createNewBlankRecord()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#192a4e] hover:bg-[#111e38] text-white rounded-xl transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               Peserta Baru
@@ -591,6 +595,8 @@
 
             <!-- Area Tanda Tangan -->
             <div class="h-[58px] w-[260px] flex items-center justify-center my-[2px] relative">
+              <img id="cert-cap" src="./posind_cap.png" alt="Cap POS IND" class="hidden absolute left-[-132px] top-[-57px] w-[194px] h-[174px] max-w-none object-fill" />
+              <img id="cert-ttd" src="./EM-ttd.png" alt="Tanda tangan Executive Manager" class="hidden absolute left-[30px] top-[-51px] w-[200px] h-[171px] max-w-none object-fill" />
             </div>
 
             <!-- Nama Penandatangan -->
@@ -1737,6 +1743,16 @@ function jsonResponse(obj) {
       const chk = document.getElementById('toggle-footer-logos');
       if (el && chk) {
         el.style.display = chk.checked ? 'flex' : 'none';
+      }
+    }
+
+    function toggleCapTtd() {
+      const chk = document.getElementById('toggle-cap-ttd');
+      const cap = document.getElementById('cert-cap');
+      const ttd = document.getElementById('cert-ttd');
+      if (chk && cap && ttd) {
+        cap.classList.toggle('hidden', !chk.checked);
+        ttd.classList.toggle('hidden', !chk.checked);
       }
     }
 
